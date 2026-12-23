@@ -74,6 +74,10 @@ final class MainWindow extends JFrame {
         });
         JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, diagramScroll, code);
         split.setResizeWeight(0.55);
+        // Drag the divider to resize; its arrows collapse one side, for example when projecting.
+        split.setOneTouchExpandable(true);
+        split.setContinuousLayout(true);
+        split.setDividerSize(10);
 
         status.setBorder(BorderFactory.createEmptyBorder(3, 8, 3, 8));
         add(toolBar(), BorderLayout.NORTH);

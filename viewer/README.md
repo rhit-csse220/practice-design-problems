@@ -22,6 +22,7 @@ java -jar uml-viewer.jar path/to/folder   # open a design folder
 | Click in the code | Highlights the matching part of the diagram |
 | Ctrl (Cmd) + mouse wheel over the diagram | Zooms the diagram |
 | Ctrl (Cmd) + `+` / `-` | Changes the code text size |
+| Drag the divider | Resizes the diagram and code panes. Its arrows collapse or restore a pane |
 | Moon / sun button | Switches between light and dark themes |
 
 If the diagram shows something that the code does not have, the status bar says so.
