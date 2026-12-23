@@ -35,6 +35,7 @@ import javax.swing.JToggleButton;
 import javax.swing.JToolBar;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 
 import com.formdev.flatlaf.FlatDarkLaf;
 import com.formdev.flatlaf.FlatLaf;
@@ -42,15 +43,26 @@ import com.formdev.flatlaf.FlatLightLaf;
 
 final class MainWindow extends JFrame {
 
+    /** Text size of the toolbar, tab labels, status bar, menus and dialogs. */
+    private static final int DEFAULT_INTERFACE_SIZE = 16;
+    private static final int MIN_INTERFACE_SIZE = 12;
+    private static final int MAX_INTERFACE_SIZE = 22;
+
     /** Bundled designs by problem, then by variant (A, B). */
     private final Map<String, Map<String, Design>> problems = new LinkedHashMap<>();
-    private final JComboBox<String> problemPicker = new JComboBox<>();
+    private final JComboBox<String> problemPicker = new JComboBox<>() {
+        @Override
+        public java.awt.Dimension getMaximumSize() {
+            return getPreferredSize(); // follows the text size; the toolbar would otherwise stretch it
+        }
+    };
     private final Map<String, JToggleButton> variantButtons = new LinkedHashMap<>();
     private final ButtonGroup variantGroup = new ButtonGroup();
     final DiagramPanel diagram = new DiagramPanel(this::diagramClicked);
     final CodeTabs code = new CodeTabs(this::caretMoved);
     final JLabel status = new JLabel(" ");
     private LinkResolver resolver;
+    private int interfaceSize;
     private Design current;
     private boolean dark;
     private File lastFolder;
@@ -90,6 +102,7 @@ final class MainWindow extends JFrame {
         setSize(Math.min(1400, screen.width), Math.min(850, screen.height));
         setLocationRelativeTo(null);
         split.setDividerLocation((int) (getWidth() * 0.55));
+        setInterfaceSize(DEFAULT_INTERFACE_SIZE);
     }
 
     private JToolBar toolBar() {
@@ -98,7 +111,7 @@ final class MainWindow extends JFrame {
 
         problems.keySet().forEach(problemPicker::addItem);
         problemPicker.setSelectedIndex(-1);
-        problemPicker.setMaximumSize(problemPicker.getPreferredSize());
+        problemPicker.setPrototypeDisplayValue("Practice problem…__");
         problemPicker.setRenderer(new DefaultListCellRenderer() {
             @Override
             public Component getListCellRendererComponent(JList<?> list, Object value, int index,
@@ -127,14 +140,18 @@ final class MainWindow extends JFrame {
         bar.addSeparator();
         bar.add(button("Open folder…", this::openFolder));
         bar.add(Box.createHorizontalGlue());
+        bar.add(new JLabel("Menu "));
+        bar.add(button("A−", () -> setInterfaceSize(interfaceSize - 2), "Smaller menu, tab and status text"));
+        bar.add(button("A+", () -> setInterfaceSize(interfaceSize + 2), "Larger menu, tab and status text"));
+        bar.addSeparator();
         bar.add(new JLabel("Diagram "));
         bar.add(button("−", () -> diagram.zoom(1 / 1.2)));
         bar.add(button("+", () -> diagram.zoom(1.2)));
         bar.add(button("Fit", diagram::fit));
         bar.addSeparator();
         bar.add(new JLabel("Code "));
-        bar.add(button("A−", () -> code.changeFontSize(-2)));
-        bar.add(button("A+", () -> code.changeFontSize(2)));
+        bar.add(button("A−", () -> code.changeFontSize(-2), "Smaller code text"));
+        bar.add(button("A+", () -> code.changeFontSize(2), "Larger code text"));
         bar.addSeparator();
         // The icon shows the theme that a click switches to.
         JToggleButton theme = new JToggleButton(new ThemeIcon(false));
@@ -150,6 +167,21 @@ final class MainWindow extends JFrame {
         JButton button = new JButton(text);
         button.addActionListener(e -> action.run());
         return button;
+    }
+
+    private static JButton button(String text, Runnable action, String tooltip) {
+        JButton button = button(text, action);
+        button.setToolTipText(tooltip);
+        return button;
+    }
+
+    void setInterfaceSize(int size) {
+        interfaceSize = Math.max(MIN_INTERFACE_SIZE, Math.min(MAX_INTERFACE_SIZE, size));
+        code.restyle(() -> {
+            // FlatLaf derives every component's font from this one, in both themes.
+            UIManager.put("defaultFont", UIManager.getFont("defaultFont").deriveFont((float) interfaceSize));
+            FlatLaf.updateUI();
+        });
     }
 
     /** Ctrl (or Cmd) with plus and minus changes the code text size, for projection. */
@@ -174,7 +206,8 @@ final class MainWindow extends JFrame {
 
     void setDark(boolean newDark) {
         dark = newDark;
-        code.changeTheme(dark, () -> {
+        code.setDark(dark);
+        code.restyle(() -> {
             if (dark) {
                 FlatDarkLaf.setup();
             } else {

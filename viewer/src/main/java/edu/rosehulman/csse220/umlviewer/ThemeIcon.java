@@ -14,7 +14,8 @@ import javax.swing.Icon;
 /** A sun or a moon, drawn in the button's text colour so it suits either theme. */
 record ThemeIcon(boolean sun) implements Icon {
 
-    private static final int SIZE = 16;
+    private static final int DESIGN_SIZE = 16;
+    private static final int SIZE = 20;
 
     @Override
     public void paintIcon(Component component, Graphics graphics, int x, int y) {
@@ -22,6 +23,7 @@ record ThemeIcon(boolean sun) implements Icon {
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
         g.translate(x, y);
+        g.scale((double) SIZE / DESIGN_SIZE, (double) SIZE / DESIGN_SIZE);
         g.setColor(component.getForeground());
         if (sun) {
             g.fill(new Ellipse2D.Double(4.5, 4.5, 7, 7));

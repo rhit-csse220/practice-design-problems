@@ -69,10 +69,13 @@ final class CodeTabs extends JTabbedPane {
         }
     }
 
-    /** Runs the look and feel change, then applies the matching editor theme. */
-    void changeTheme(boolean newDark, Runnable lookAndFeel) {
+    void setDark(boolean newDark) {
         dark = newDark;
-        // Changing the look and feel moves carets and discards line highlights; neither is a user's click.
+    }
+
+    /** Runs a change to the look and feel or its fonts, then restyles the editors to match. */
+    void restyle(Runnable lookAndFeel) {
+        // Such a change moves carets and discards line highlights; neither is a user's click.
         jumping = true;
         try {
             lookAndFeel.run();
@@ -152,6 +155,11 @@ final class CodeTabs extends JTabbedPane {
     }
 
     private void resize(RSyntaxTextArea area) {
-        area.setFont(new Font(Font.MONOSPACED, Font.PLAIN, (int) fontSize));
+        Font font = new Font(Font.MONOSPACED, Font.PLAIN, (int) fontSize);
+        area.setFont(font);
+        // Line numbers follow the code size, not the menu size.
+        if (SwingUtilities.getAncestorOfClass(RTextScrollPane.class, area) instanceof RTextScrollPane pane) {
+            pane.getGutter().setLineNumberFont(font);
+        }
     }
 }
