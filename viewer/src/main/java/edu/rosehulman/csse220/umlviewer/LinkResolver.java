@@ -53,8 +53,7 @@ public final class LinkResolver {
             named = sameArity;
         }
         List<Target> targets = named.stream()
-                .map(d -> new Target(d.owner() + "." + d.name() + (label.method() ? "(" + d.params() + " parameters)" : ""),
-                        d.location()))
+                .map(d -> new Target(d.owner() + "." + d.name() + (label.method() ? "()" : ""), d.location()))
                 .toList();
         return result(targets, "No " + (label.method() ? "method " : "field ") + label.name() + " in " + member.owner());
     }
