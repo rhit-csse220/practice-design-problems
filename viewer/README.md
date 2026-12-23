@@ -22,6 +22,7 @@ java -jar uml-viewer.jar path/to/folder   # open a design folder
 | Click in the code | Highlights the matching part of the diagram |
 | Ctrl (Cmd) + mouse wheel over the diagram | Zooms the diagram |
 | Ctrl (Cmd) + `+` / `-` | Changes the code text size |
+| **Dark** button | Switches between light and dark themes |
 
 If the diagram shows something that the code does not have, the status bar says so.
 That mismatch may be worth thinking about.
@@ -58,4 +59,4 @@ The diagram is a separate copy of the one in the problem's `README.md`; change b
 ## License
 
 GPLv3, as for this repository. The JAR includes PlantUML (GPL), JSVG (MIT),
-RSyntaxTextArea (BSD) and JavaParser (LGPL or Apache 2.0).
+RSyntaxTextArea (BSD), FlatLaf (Apache 2.0) and JavaParser (LGPL or Apache 2.0).

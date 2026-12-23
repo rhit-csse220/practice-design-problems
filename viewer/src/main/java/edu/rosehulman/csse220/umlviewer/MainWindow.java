@@ -36,6 +36,10 @@ import javax.swing.JToolBar;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 
+import com.formdev.flatlaf.FlatDarkLaf;
+import com.formdev.flatlaf.FlatLaf;
+import com.formdev.flatlaf.FlatLightLaf;
+
 final class MainWindow extends JFrame {
 
     /** Bundled designs by problem, then by variant (A, B). */
@@ -47,6 +51,8 @@ final class MainWindow extends JFrame {
     final CodeTabs code = new CodeTabs(this::caretMoved);
     final JLabel status = new JLabel(" ");
     private LinkResolver resolver;
+    private Design current;
+    private boolean dark;
     private File lastFolder;
 
     MainWindow(List<Design> bundled) {
@@ -125,6 +131,11 @@ final class MainWindow extends JFrame {
         bar.add(new JLabel("Code "));
         bar.add(button("A−", () -> code.changeFontSize(-2)));
         bar.add(button("A+", () -> code.changeFontSize(2)));
+        bar.addSeparator();
+        JToggleButton theme = new JToggleButton("Dark");
+        theme.setToolTipText("Switch between light and dark themes");
+        theme.addActionListener(e -> setDark(theme.isSelected()));
+        bar.add(theme);
         return bar;
     }
 
@@ -154,6 +165,25 @@ final class MainWindow extends JFrame {
         });
     }
 
+    void setDark(boolean newDark) {
+        dark = newDark;
+        code.changeTheme(dark, () -> {
+            if (dark) {
+                FlatDarkLaf.setup();
+            } else {
+                FlatLightLaf.setup();
+            }
+            FlatLaf.updateUI();
+        });
+        if (current != null) {
+            try {
+                diagram.recolour(DiagramRenderer.toSvg(current.puml(), dark));
+            } catch (IOException | RuntimeException e) {
+                diagram.showError("The diagram cannot be shown.\n" + e.getMessage());
+            }
+        }
+    }
+
     /** Shows a practice problem, selecting it in the toolbar. */
     void showBundled(String problem) {
         problemPicker.setSelectedItem(problem);
@@ -180,6 +210,7 @@ final class MainWindow extends JFrame {
     }
 
     private void show(Design design) {
+        current = design;
         variantGroup.clearSelection();
         Map<String, Design> variants = problems.getOrDefault((String) problemPicker.getSelectedItem(), Map.of());
         variantButtons.forEach((name, button) -> {
@@ -195,7 +226,7 @@ final class MainWindow extends JFrame {
                 ? "Click a class, member or arrow to see its code."
                 : "Some code could not be read, so links may be missing: " + String.join(", ", index.unparsedFiles()));
         try {
-            String svg = DiagramRenderer.toSvg(design.puml());
+            String svg = DiagramRenderer.toSvg(design.puml(), dark);
             diagram.show(svg, DiagramIndex.parse(svg));
             SwingUtilities.invokeLater(diagram::fit);
         } catch (IOException | RuntimeException e) {

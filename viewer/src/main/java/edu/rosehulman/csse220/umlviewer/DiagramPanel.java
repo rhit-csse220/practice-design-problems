@@ -17,6 +17,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.function.BiConsumer;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import javax.swing.JPanel;
 import javax.swing.JViewport;
@@ -36,6 +38,8 @@ final class DiagramPanel extends JPanel {
     private static final Color HOVER = new Color(30, 110, 230, 45);
     private static final Color SELECTED = new Color(255, 170, 0, 80);
     private static final Color SELECTED_EDGE = new Color(200, 110, 0);
+
+    private static final Pattern BACKGROUND = Pattern.compile("background:\\s*(#[0-9A-Fa-f]{6})");
 
     private final BiConsumer<DiagramElement, Point> onClick;
     private SVGDocument document;
@@ -73,20 +77,35 @@ final class DiagramPanel extends JPanel {
     }
 
     void show(String svg, DiagramIndex newIndex) throws IOException {
-        document = new SVGLoader().load(new ByteArrayInputStream(svg.getBytes(StandardCharsets.UTF_8)),
-                null, LoaderContext.createDefault());
-        if (document == null) {
-            throw new IOException("Could not draw the diagram.");
-        }
+        load(svg);
         index = newIndex;
         error = "";
         reset();
+    }
+
+    /** Replaces the drawing with a differently coloured one, keeping zoom and selection. */
+    void recolour(String svg) throws IOException {
+        load(svg);
+        repaint();
+    }
+
+    private void load(String svg) throws IOException {
+        SVGDocument loaded = new SVGLoader().load(new ByteArrayInputStream(svg.getBytes(StandardCharsets.UTF_8)),
+                null, LoaderContext.createDefault());
+        if (loaded == null) {
+            throw new IOException("Could not draw the diagram.");
+        }
+        document = loaded;
+        // The area around the drawing matches the drawing's own background.
+        Matcher background = BACKGROUND.matcher(svg);
+        setBackground(background.find() ? Color.decode(background.group(1)) : Color.WHITE);
     }
 
     void showError(String message) {
         document = null;
         index = null;
         error = message;
+        setBackground(null);
         reset();
     }
 
@@ -165,7 +184,7 @@ final class DiagramPanel extends JPanel {
     protected void paintComponent(Graphics graphics) {
         super.paintComponent(graphics);
         if (document == null) {
-            graphics.setColor(Color.DARK_GRAY);
+            graphics.setColor(getForeground());
             int y = MARGIN * 2;
             for (String line : error.split("\n")) {
                 graphics.drawString(line, MARGIN, y);
@@ -175,6 +194,8 @@ final class DiagramPanel extends JPanel {
         }
         Graphics2D g = (Graphics2D) graphics.create();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        g.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_ON);
         g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
         g.translate(MARGIN, MARGIN);
         g.scale(scale, scale);

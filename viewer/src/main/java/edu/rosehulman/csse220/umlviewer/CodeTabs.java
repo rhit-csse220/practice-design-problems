@@ -3,6 +3,9 @@ package edu.rosehulman.csse220.umlviewer;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Rectangle;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,6 +18,7 @@ import javax.swing.text.BadLocationException;
 
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
 import org.fife.ui.rsyntaxtextarea.SyntaxConstants;
+import org.fife.ui.rsyntaxtextarea.Theme;
 import org.fife.ui.rtextarea.RTextScrollPane;
 
 /** One read-only, syntax-highlighted tab per Java file. */
@@ -26,6 +30,8 @@ final class CodeTabs extends JTabbedPane {
     private final BiConsumer<String, Integer> onCaretLine;
     private float fontSize = 14;
     private boolean jumping;
+    private boolean dark;
+    private CodeIndex.Location marked;
 
     CodeTabs(BiConsumer<String, Integer> onCaretLine) {
         this.onCaretLine = onCaretLine;
@@ -35,18 +41,21 @@ final class CodeTabs extends JTabbedPane {
     void show(List<Design.SourceFile> sources) {
         removeAll();
         areas.clear();
+        marked = null;
         for (Design.SourceFile source : sources) {
             RSyntaxTextArea area = new RSyntaxTextArea();
             area.setSyntaxEditingStyle(SyntaxConstants.SYNTAX_STYLE_JAVA);
+            area.setAntiAliasingEnabled(true);
             area.setText(source.text());
             area.setEditable(false);
             area.setTabSize(4);
             area.setCaretPosition(0);
             area.getCaret().setVisible(true);
-            resize(area);
             area.addCaretListener(e -> {
                 if (!jumping) {
                     area.removeAllLineHighlights();
+                    area.setHighlightCurrentLine(true);
+                    marked = null;
                     try {
                         onCaretLine.accept(source.name(), area.getLineOfOffset(e.getDot()) + 1);
                     } catch (BadLocationException impossible) {
@@ -56,7 +65,47 @@ final class CodeTabs extends JTabbedPane {
             });
             areas.put(source.name(), area);
             addTab(source.name(), new RTextScrollPane(area));
+            style(area); // after the scroll pane exists, so its line numbers are themed too
         }
+    }
+
+    /** Runs the look and feel change, then applies the matching editor theme. */
+    void changeTheme(boolean newDark, Runnable lookAndFeel) {
+        dark = newDark;
+        // Changing the look and feel moves carets and discards line highlights; neither is a user's click.
+        jumping = true;
+        try {
+            lookAndFeel.run();
+            areas.values().forEach(this::style);
+            mark();
+        } finally {
+            jumping = false;
+        }
+    }
+
+    private void mark() {
+        if (marked == null) {
+            return;
+        }
+        RSyntaxTextArea area = areas.get(marked.file());
+        try {
+            area.removeAllLineHighlights();
+            // The current-line colour is painted on top and would hide the mark.
+            area.setHighlightCurrentLine(false);
+            area.addLineHighlight(marked.line() - 1, JUMP);
+        } catch (BadLocationException impossible) {
+            throw new IllegalStateException(impossible);
+        }
+    }
+
+    private void style(RSyntaxTextArea area) {
+        String theme = "/org/fife/ui/rsyntaxtextarea/themes/" + (dark ? "dark.xml" : "default.xml");
+        try (InputStream in = RSyntaxTextArea.class.getResourceAsStream(theme)) {
+            Theme.load(in).apply(area);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        resize(area); // a theme brings its own font
     }
 
     /** Selects the file's tab, scrolls to the line and highlights it. */
@@ -68,10 +117,14 @@ final class CodeTabs extends JTabbedPane {
         setSelectedIndex(indexOfTab(location.file()));
         jumping = true;
         try {
-            areas.values().forEach(RSyntaxTextArea::removeAllLineHighlights);
+            areas.values().forEach(other -> {
+                other.removeAllLineHighlights();
+                other.setHighlightCurrentLine(true);
+            });
             int line = location.line() - 1;
             area.setCaretPosition(area.getLineStartOffset(line));
-            area.addLineHighlight(line, JUMP);
+            marked = location;
+            mark();
             SwingUtilities.invokeLater(() -> centre(area, line));
         } catch (BadLocationException impossible) {
             throw new IllegalStateException(impossible);

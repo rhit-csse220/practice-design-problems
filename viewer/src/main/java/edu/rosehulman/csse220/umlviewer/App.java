@@ -3,7 +3,8 @@ package edu.rosehulman.csse220.umlviewer;
 import java.nio.file.Path;
 
 import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
+
+import com.formdev.flatlaf.FlatLightLaf;
 
 /** Usage: java -jar uml-viewer.jar [design-folder] */
 public final class App {
@@ -12,12 +13,12 @@ public final class App {
     }
 
     public static void main(String[] args) {
+        // Must be set before AWT starts. Some Linux desktops otherwise report no text smoothing.
+        if (System.getProperty("awt.useSystemAAFontSettings") == null) {
+            System.setProperty("awt.useSystemAAFontSettings", "on");
+        }
         SwingUtilities.invokeLater(() -> {
-            try {
-                UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-            } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException e) {
-                // The default look and feel works too.
-            }
+            FlatLightLaf.setup();
             MainWindow window = new MainWindow(DesignLoader.bundled());
             window.setVisible(true);
             if (args.length > 0) {
