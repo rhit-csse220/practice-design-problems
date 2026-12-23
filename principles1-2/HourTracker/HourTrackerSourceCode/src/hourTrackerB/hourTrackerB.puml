@@ -1,0 +1,19 @@
+@startuml
+skinparam style strictuml
+
+class HourTrackerMain {
+handleStartWork(employeeId, startDateAndTime)
+handleStopWork(employeeId, stopDateAndTime)
+handlePrintPayReport(employeeId)
+  }
+class Employee {
+  employeeId
+  name
+  socialSecurityNum
+  startDateAndTime
+  stopDateAndTime
+  createPayReport()
+}
+
+HourTrackerMain -> "*" Employee
+@enduml

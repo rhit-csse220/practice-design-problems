@@ -1,0 +1,29 @@
+@startuml
+left to right direction
+
+skinparam shadowing false
+skinparam classBackgroundColor #FFF2B0
+skinparam classBorderColor #CC0000
+skinparam classFontColor #000000
+skinparam ArrowColor #CC0000
+
+class CompanyExpenseMain {
+  handleDeposit(accountId, amount)
+  handleWithdrawal(accountId, amount)
+  handleGetCurrentBalance(accountId)
+  handleGetHistoricalBalance(accountId, dateTime)
+}
+
+class Account {
+  id
+  currentBalance
+  oldBalances
+  --
+  deposit(amount)
+  withdraw(amount)
+  getCurrentBalance()
+  getHistoricalBalance(dateTime)
+}
+
+CompanyExpenseMain --> "*" Account
+@enduml

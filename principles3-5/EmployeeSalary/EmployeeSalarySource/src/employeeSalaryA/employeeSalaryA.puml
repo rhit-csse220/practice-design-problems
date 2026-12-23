@@ -1,0 +1,17 @@
+@startuml
+skinparam style strictuml
+
+class Main{
+  handleUpdateEmployeeSalary( name, salary )
+  handleGetSalary(name ): double
+}
+class Employee{
+  name: String
+  managerName: String
+  isManager: boolean
+  salary: double
+  setSalary( salary: double)
+  getSalary() : double
+}
+Main-> "*" Employee
+@enduml

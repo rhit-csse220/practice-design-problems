@@ -1,0 +1,38 @@
+@startuml
+skinparam style strictuml
+
+class SolarSystemMain {
+  handleComputeNewPosition(timestamp)
+  handleDrawAll(graphics)
+  handleUpdatePlanetColor(newColor)
+  handleUpdateMoonColor(newColor)
+  }
+
+class SolarSystem {
+
+
+  computeNewPosition(timestamp)
+  drawAll(graphics)
+  getPlanets()
+}
+class Planet {
+  planetColor
+  planetComputeData
+  computeNewPosition(timestamp)
+  draw(graphics)
+  getMoons()
+}
+class Moon {
+  moonComputeData
+  moonColor
+
+ computeNewPosition(planetComputeData, timestamp)
+  draw(graphics)
+}
+
+SolarSystem --> "8" Planet
+Moon "*" <- Planet
+SolarSystemMain -> SolarSystem
+SolarSystemMain .> Planet
+SolarSystemMain .> Moon
+@enduml

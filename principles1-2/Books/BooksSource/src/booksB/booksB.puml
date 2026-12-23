@@ -1,0 +1,28 @@
+@startuml
+skinparam style strictuml
+
+class Book {
+   name
+   author
+   kidsRead
+   kidsGradeLevels
+   printReport()
+   addKid(kid)
+}
+class Kid {
+   name
+   gradeLevel
+   bookNamesRead
+   bookAuthorsRead
+   printReport()
+   addBook(book)
+}
+class BookMain {
+   handleNewReading(bookName, kidName)
+   handlePrintReportForKid(kidName)
+   handlePrintReportForBook(bookName)
+}
+
+BookMain -> "*" Kid
+BookMain  -> "*" Book
+@enduml

@@ -1,0 +1,17 @@
+@startuml
+skinparam style strictuml
+
+class GameMain {
+handleMoveRandomCard(startPlayerName, endPlayerName)
+handleAddBonus(playerName, colorName, bonusAmount)
+handleComputeHandValueForPlayer(playerName)
+  }
+class Card {
+  pointValue
+  color
+  ownerPlayerName
+  colorBonusForCurrentPlayer
+  computePointsIncludingBonus()
+}
+GameMain -> "*" Card
+@enduml
