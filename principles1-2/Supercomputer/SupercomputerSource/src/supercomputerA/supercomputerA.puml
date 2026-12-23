@@ -1,0 +1,26 @@
+@startuml
+skinparam style strictuml
+
+class SupercomputerMain {
+  handleProcessNextDataset()
+  handleSubmitTask(name, priority, email, datasets)
+  handleUpdatePriority(name, priority)
+}
+class WorkQueue {
+  updatePriority(name, priority)
+  submitTask(name, priority, email, datasets)
+  findNextDataset()
+}
+
+class DataSet {
+  taskName
+  taskPriority
+  taskEmail
+  data
+  computeEstimate()
+  processDataset()
+}
+
+SupercomputerMain -> WorkQueue
+WorkQueue -> "*" DataSet
+@enduml

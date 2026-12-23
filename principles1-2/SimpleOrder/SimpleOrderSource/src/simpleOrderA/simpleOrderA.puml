@@ -1,0 +1,26 @@
+@startuml
+skinparam style strictuml
+
+class SimpleOrderMain {
+handleNewOrder(name, itemIds, quantities)
+handleDisplayOrderReport(orderId)
+}
+
+class Item {
+id
+name
+price
+}
+
+class Order{
+id
+name
+itemNames
+itemPrices
+itemQuantities
+constructOrderReport()
+completeTotalCost()
+}
+SimpleOrderMain -> "*" Item
+SimpleOrderMain -> "*" Order
+@enduml

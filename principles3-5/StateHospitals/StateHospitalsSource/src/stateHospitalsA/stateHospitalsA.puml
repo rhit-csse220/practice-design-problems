@@ -1,0 +1,32 @@
+@startuml
+skinparam style strictuml
+
+class Main{
+  handleReportSubmission(stateId, hospitalId, type, data )
+  handleDrawMap(stateId)
+}
+class State {
+  id
+  roadDataForDrawing
+  borderDataForDrawing
+  hospitalLatitude : HashMap<Int,Double>
+  hospitalLongitude : HashMap<Int,Double>
+  addReport(hospitalId, type, data)
+  computeAggregateScore(hospitalId)
+  computeColorForScore(score)
+  drawHospital(graphics, hospital)
+  drawMap(graphics)
+}
+
+class Report {
+  type
+  hospitalId
+  arrivalDate
+  data
+  computePartialScoreBasedOnType():double
+  computePartialScoreForReportA():double
+  computePartialScoreForReportB():double
+}
+Main-> "*" State
+State--> "*" Report
+@enduml
