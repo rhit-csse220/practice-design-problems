@@ -132,8 +132,11 @@ final class MainWindow extends JFrame {
         bar.add(button("A−", () -> code.changeFontSize(-2)));
         bar.add(button("A+", () -> code.changeFontSize(2)));
         bar.addSeparator();
-        JToggleButton theme = new JToggleButton("Dark");
-        theme.setToolTipText("Switch between light and dark themes");
+        // The icon shows the theme that a click switches to.
+        JToggleButton theme = new JToggleButton(new ThemeIcon(false));
+        theme.setSelectedIcon(new ThemeIcon(true));
+        theme.setToolTipText("Toggle Light/Dark Mode");
+        theme.getAccessibleContext().setAccessibleName("Toggle Light/Dark Mode");
         theme.addActionListener(e -> setDark(theme.isSelected()));
         bar.add(theme);
         return bar;
